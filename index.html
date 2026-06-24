@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enquête satisfaction — Pereire Rive Gauche</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eef2f7;color:#1e2d3d;min-height:100vh;padding:2rem 1rem}
+.wrap{max-width:720px;margin:0 auto}
+
+/* ─── Header ─── */
+.hd{background:linear-gradient(135deg,#0d2b4e 0%,#1a5fa8 100%);border-radius:14px 14px 0 0;padding:2.2rem 2rem 1.8rem;color:#fff;text-align:center}
+.hd .tag{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:.2rem .9rem;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.9rem}
+.hd h1{font-size:1.45rem;line-height:1.3;margin-bottom:.5rem}
+.hd p{font-size:.87rem;opacity:.85;max-width:540px;margin:0 auto}
+
+/* ─── Progress ─── */
+.pgwrap{background:#c9d5e3;height:5px}
+.pgbar{height:5px;background:linear-gradient(90deg,#1a5fa8,#4ab0f5);width:0%;transition:width .4s}
+
+/* ─── Card ─── */
+.card{background:#fff;border-radius:0 0 14px 14px;padding:2rem;box-shadow:0 6px 28px rgba(0,0,0,.08)}
+
+/* ─── Section ─── */
+.sec{display:none}
+.sec.on{display:block;animation:fi .3s ease}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.sec-hd{display:flex;align-items:center;gap:.7rem;margin-bottom:1.6rem;padding-bottom:.8rem;border-bottom:2px solid #e4eaf3}
+.sec-num{width:34px;height:34px;border-radius:50%;background:#0d2b4e;color:#fff;font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sec-ttl{font-size:1.05rem;font-weight:700;color:#0d2b4e}
+.sec-sub{font-size:.78rem;color:#6b7c93;margin-top:.12rem}
+
+/* ─── Field ─── */
+.fld{margin-bottom:1.4rem}
+.fld label.lbl{display:block;font-size:.88rem;font-weight:600;margin-bottom:.4rem;color:#1e2d3d}
+.req{color:#d63031;margin-left:2px}
+select,textarea{width:100%;padding:.58rem .8rem;border:1.5px solid #cdd6e1;border-radius:7px;font-size:.88rem;color:#1e2d3d;background:#fafbfd;transition:border-color .2s,box-shadow .2s;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath fill='%236b7c93' d='M0 0l5 7 5-7z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .85rem center;padding-right:2rem}
+select:focus,textarea:focus{outline:none;border-color:#1a5fa8;box-shadow:0 0 0 3px rgba(26,95,168,.12);background:#fff}
+textarea{resize:vertical;min-height:85px}
+
+/* ─── Radio / Check options ─── */
+.opts{display:flex;flex-direction:column;gap:.45rem}
+.opts.row{flex-direction:row;flex-wrap:wrap;gap:.45rem .6rem}
+.opt{display:flex;align-items:center;gap:.5rem;padding:.48rem .8rem;border:1.5px solid #dce5ef;border-radius:7px;cursor:pointer;font-size:.86rem;transition:border-color .2s,background .2s;user-select:none}
+.opt:hover{border-color:#1a5fa8;background:#f0f6fc}
+.opt.sel{border-color:#1a5fa8;background:#e8f2fc}
+.opt input{width:15px;height:15px;accent-color:#1a5fa8;flex-shrink:0;cursor:pointer}
+
+/* ─── Likert table ─── */
+.ltbl{width:100%;border-collapse:collapse;font-size:.82rem}
+.ltbl thead th{background:#f0f5fb;padding:.5rem .35rem;text-align:center;font-weight:600;color:#0d2b4e;border:1px solid #dce5ef}
+.ltbl thead th:first-child{text-align:left;width:45%}
+.ltbl tbody tr:nth-child(even){background:#f8fafc}
+.ltbl tbody tr:hover{background:#e8f2fc}
+.ltbl tbody td{padding:.55rem .35rem;border:1px solid #e4eaf2;text-align:center;vertical-align:middle}
+.ltbl tbody td:first-child{text-align:left;padding-left:.65rem;font-weight:500;line-height:1.3}
+.ltbl input[type=radio]{width:15px;height:15px;accent-color:#1a5fa8;cursor:pointer}
+
+/* ─── NPS ─── */
+.nps-row{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.3rem}
+.nps-btn{width:42px;height:42px;border:1.5px solid #cdd6e1;border-radius:8px;background:#fafbfd;font-size:.88rem;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s,color .2s;position:relative}
+.nps-btn input{position:absolute;opacity:0;width:0;height:0}
+.nps-btn:hover{border-color:#1a5fa8;background:#e8f2fc}
+.nps-btn.sel{background:#1a5fa8;border-color:#1a5fa8;color:#fff}
+.nps-lbl{display:flex;justify-content:space-between;font-size:.73rem;color:#7f8c9a}
+
+/* ─── Nav ─── */
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.8rem;padding-top:1.4rem;border-top:1.5px solid #eaeef3}
+.nav .info{font-size:.8rem;color:#7f8c9a}
+.btn{padding:.6rem 1.6rem;border:none;border-radius:8px;font-size:.88rem;font-weight:600;cursor:pointer;transition:opacity .2s,transform .1s}
+.btn:active{transform:scale(.97)}
+.btn-prev{background:#e4eaf3;color:#0d2b4e}
+.btn-prev:hover{background:#d3dce8}
+.btn-next{background:linear-gradient(135deg,#0d2b4e,#1a5fa8);color:#fff}
+.btn-next:hover{opacity:.88}
+.btn-send{background:linear-gradient(135deg,#1a8a4a,#27c16b);color:#fff;padding:.65rem 2rem}
+.btn-send:hover{opacity:.88}
+.btn:disabled{opacity:.55;cursor:default}
+
+/* ─── Error ─── */
+.err{display:none;color:#d63031;font-size:.76rem;margin-top:.28rem}
+.has-err select,.has-err textarea{border-color:#d63031}
+.has-err .err{display:block}
+.tbl-err{display:none;color:#d63031;font-size:.76rem;margin-top:.3rem}
+
+/* ─── Success ─── */
+#ok{display:none;text-align:center;padding:3rem 1rem}
+#ok .ico{width:68px;height:68px;background:#e8f8ef;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;font-size:1.9rem}
+#ok h2{font-size:1.3rem;color:#0d2b4e;margin-bottom:.55rem}
+#ok p{color:#5d6d7e;font-size:.9rem;max-width:420px;margin:0 auto}
+
+@media(max-width:540px){
+  .hd{padding:1.5rem 1.1rem 1.3rem}
+  .card{padding:1.4rem 1.1rem 1.8rem}
+  .ltbl thead th,.ltbl tbody td{padding:.35rem .2rem;font-size:.75rem}
+  .nps-btn{width:36px;height:36px;font-size:.8rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hd">
+  <div class="tag">Mémoire de fin d'études · Master ASCM · Hestim 2025/2026</div>
+  <h1>Enquête de satisfaction client<br>Pereire Rive Gauche — ECG Groupe</h1>
+  <p>Vos réponses sont anonymes et confidentielles. Cette enquête prend environ 5 minutes.</p>
+</div>
+<div class="pgwrap"><div class="pgbar" id="pgbar"></div></div>
+
+<div class="card">
+<form id="frm" novalidate>
+
+<!-- ══════════════ PARTIE 1 ══════════════ -->
+<div class="sec on" id="s1">
+  <div class="sec-hd">
+    <div class="sec-num">1</div>
+    <div>
+      <div class="sec-ttl">Profil du répondant</div>
+      <div class="sec-sub">Informations générales — strictement anonymes</div>
+    </div>
+  </div>
+
+  <div class="fld" id="f-genre">
+    <label class="lbl">Genre <span class="req">*</span></label>
+    <div class="opts row">
+      <label class="opt"><input type="radio" name="genre" value="Femme"> Femme</label>
+      <label class="opt"><input type="radio" name="genre" value="Homme"> Homme</label>
+      <label class="opt"><input type="radio" name="genre" value="Non précisé"> Préfère ne pas préciser</label>
+    </div>
+    <div class="err">Veuillez sélectionner une option.</div>
+  </div>
+
+  <div class="fld" id="f-age">
+    <label class="lbl">Tranche d'âge <span class="req">*</span></label>
+    <select name="age">
+      <option value="">— Sélectionner —</option>
+      <option>Moins de 25 ans</option>
+      <option>25 – 34 ans</option>
+      <option>35 – 44 ans</option>
+      <option>45 – 54 ans</option>
+      <option>55 ans et plus</option>
+    </select>
+    <div class="err">Veuillez sélectionner votre tranche d'âge.</div>
+  </div>
+
+  <div class="fld" id="f-anciennete">
+    <label class="lbl">Depuis combien de temps êtes-vous client(e) ? <span class="req">*</span></label>
+    <select name="anciennete">
+      <option value="">— Sélectionner —</option>
+      <option>Moins d'1 an</option>
+      <option>1 – 2 ans</option>
+      <option>3 – 5 ans</option>
+      <option>Plus de 5 ans</option>
+    </select>
+    <div class="err">Veuillez sélectionner votre ancienneté.</div>
+  </div>
+
+  <div class="fld" id="f-type">
+    <label class="lbl">Vous êtes client(e) en tant que <span class="req">*</span></label>
+    <div class="opts row">
+      <label class="opt"><input type="radio" name="type_client" value="Particulier"> Particulier</label>
+      <label class="opt"><input type="radio" name="type_client" value="Professionnel / Entreprise"> Professionnel / Entreprise</label>
+    </div>
+    <div class="err">Veuillez sélectionner une option.</div>
+  </div>
+</div>
+
+<!-- ══════════════ PARTIE 2 ══════════════ -->
+<div class="sec" id="s2">
+  <div class="sec-hd">
+    <div class="sec-num">2</div>
+    <div>
+      <div class="sec-ttl">Qualité de service</div>
+      <div class="sec-sub">Notez chaque critère de 1 (Très insatisfait) à 5 (Très satisfait)</div>
+    </div>
+  </div>
+
+  <div class="fld">
+    <table class="ltbl">
+      <thead>
+        <tr>
+          <th>Critère</th>
+          <th>1<br><small>Très<br>insatisfait</small></th>
+          <th>2</th>
+          <th>3<br><small>Neutre</small></th>
+          <th>4</th>
+          <th>5<br><small>Très<br>satisfait</small></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Qualité de l'accueil (physique ou téléphonique)</td>
+          <td><input type="radio" name="q_accueil" value="1"></td>
+          <td><input type="radio" name="q_accueil" value="2"></td>
+          <td><input type="radio" name="q_accueil" value="3"></td>
+          <td><input type="radio" name="q_accueil" value="4"></td>
+          <td><input type="radio" name="q_accueil" value="5"></td></tr>
+        <tr><td>Disponibilité et accessibilité des conseillers</td>
+          <td><input type="radio" name="q_disponibilite" value="1"></td>
+          <td><input type="radio" name="q_disponibilite" value="2"></td>
+          <td><input type="radio" name="q_disponibilite" value="3"></td>
+          <td><input type="radio" name="q_disponibilite" value="4"></td>
+          <td><input type="radio" name="q_disponibilite" value="5"></td></tr>
+        <tr><td>Rapidité de traitement des demandes</td>
+          <td><input type="radio" name="q_rapidite" value="1"></td>
+          <td><input type="radio" name="q_rapidite" value="2"></td>
+          <td><input type="radio" name="q_rapidite" value="3"></td>
+          <td><input type="radio" name="q_rapidite" value="4"></td>
+          <td><input type="radio" name="q_rapidite" value="5"></td></tr>
+        <tr><td>Clarté et précision des informations fournies</td>
+          <td><input type="radio" name="q_clarte" value="1"></td>
+          <td><input type="radio" name="q_clarte" value="2"></td>
+          <td><input type="radio" name="q_clarte" value="3"></td>
+          <td><input type="radio" name="q_clarte" value="4"></td>
+          <td><input type="radio" name="q_clarte" value="5"></td></tr>
+        <tr><td>Compétence et expertise des conseillers</td>
+          <td><input type="radio" name="q_competence" value="1"></td>
+          <td><input type="radio" name="q_competence" value="2"></td>
+          <td><input type="radio" name="q_competence" value="3"></td>
+          <td><input type="radio" name="q_competence" value="4"></td>
+          <td><input type="radio" name="q_competence" value="5"></td></tr>
+        <tr><td>Respect des engagements et délais annoncés</td>
+          <td><input type="radio" name="q_engagement" value="1"></td>
+          <td><input type="radio" name="q_engagement" value="2"></td>
+          <td><input type="radio" name="q_engagement" value="3"></td>
+          <td><input type="radio" name="q_engagement" value="4"></td>
+          <td><input type="radio" name="q_engagement" value="5"></td></tr>
+        <tr><td>Gestion des réclamations et suivi des dossiers</td>
+          <td><input type="radio" name="q_reclamations" value="1"></td>
+          <td><input type="radio" name="q_reclamations" value="2"></td>
+          <td><input type="radio" name="q_reclamations" value="3"></td>
+          <td><input type="radio" name="q_reclamations" value="4"></td>
+          <td><input type="radio" name="q_reclamations" value="5"></td></tr>
+      </tbody>
+    </table>
+    <div class="tbl-err" id="err-q2">Veuillez évaluer tous les critères.</div>
+  </div>
+
+  <div class="fld">
+    <label class="lbl">Quel aspect appréciez-vous le plus ? (plusieurs choix possibles)</label>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" name="points_forts" value="Accueil chaleureux"> Accueil chaleureux</label>
+      <label class="opt"><input type="checkbox" name="points_forts" value="Réactivité"> Réactivité et rapidité</label>
+      <label class="opt"><input type="checkbox" name="points_forts" value="Conseils personnalisés"> Conseils personnalisés</label>
+      <label class="opt"><input type="checkbox" name="points_forts" value="Expertise technique"> Expertise technique</label>
+      <label class="opt"><input type="checkbox" name="points_forts" value="Suivi des dossiers"> Suivi régulier des dossiers</label>
+      <label class="opt"><input type="checkbox" name="points_forts" value="Tarifs compétitifs"> Tarifs compétitifs</label>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PARTIE 3 ══════════════ -->
+<div class="sec" id="s3">
+  <div class="sec-hd">
+    <div class="sec-num">3</div>
+    <div>
+      <div class="sec-ttl">Satisfaction client</div>
+      <div class="sec-sub">Votre expérience globale avec Pereire Rive Gauche</div>
+    </div>
+  </div>
+
+  <div class="fld" id="f-sat">
+    <label class="lbl">Votre niveau de satisfaction globale <span class="req">*</span></label>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="satisfaction_globale" value="Très insatisfait(e)"> 😞 Très insatisfait(e)</label>
+      <label class="opt"><input type="radio" name="satisfaction_globale" value="Insatisfait(e)"> 😕 Insatisfait(e)</label>
+      <label class="opt"><input type="radio" name="satisfaction_globale" value="Neutre"> 😐 Neutre</label>
+      <label class="opt"><input type="radio" name="satisfaction_globale" value="Satisfait(e)"> 😊 Satisfait(e)</label>
+      <label class="opt"><input type="radio" name="satisfaction_globale" value="Très satisfait(e)"> 😄 Très satisfait(e)</label>
+    </div>
+    <div class="err">Veuillez sélectionner une option.</div>
+  </div>
+
+  <div class="fld">
+    <table class="ltbl">
+      <thead>
+        <tr>
+          <th>Affirmation</th>
+          <th>1<br><small>Pas du tout<br>d'accord</small></th>
+          <th>2</th>
+          <th>3<br><small>Neutre</small></th>
+          <th>4</th>
+          <th>5<br><small>Tout à fait<br>d'accord</small></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Les services correspondent à mes attentes</td>
+          <td><input type="radio" name="sat_attentes" value="1"></td>
+          <td><input type="radio" name="sat_attentes" value="2"></td>
+          <td><input type="radio" name="sat_attentes" value="3"></td>
+          <td><input type="radio" name="sat_attentes" value="4"></td>
+          <td><input type="radio" name="sat_attentes" value="5"></td></tr>
+        <tr><td>J'ai confiance en l'entreprise pour gérer mes assurances</td>
+          <td><input type="radio" name="sat_confiance" value="1"></td>
+          <td><input type="radio" name="sat_confiance" value="2"></td>
+          <td><input type="radio" name="sat_confiance" value="3"></td>
+          <td><input type="radio" name="sat_confiance" value="4"></td>
+          <td><input type="radio" name="sat_confiance" value="5"></td></tr>
+        <tr><td>Le rapport qualité/prix est satisfaisant</td>
+          <td><input type="radio" name="sat_prix" value="1"></td>
+          <td><input type="radio" name="sat_prix" value="2"></td>
+          <td><input type="radio" name="sat_prix" value="3"></td>
+          <td><input type="radio" name="sat_prix" value="4"></td>
+          <td><input type="radio" name="sat_prix" value="5"></td></tr>
+        <tr><td>Je me sens bien accompagné(e) tout au long de mon contrat</td>
+          <td><input type="radio" name="sat_accompagnement" value="1"></td>
+          <td><input type="radio" name="sat_accompagnement" value="2"></td>
+          <td><input type="radio" name="sat_accompagnement" value="3"></td>
+          <td><input type="radio" name="sat_accompagnement" value="4"></td>
+          <td><input type="radio" name="sat_accompagnement" value="5"></td></tr>
+      </tbody>
+    </table>
+    <div class="tbl-err" id="err-q3">Veuillez évaluer toutes les affirmations.</div>
+  </div>
+
+  <div class="fld">
+    <label class="lbl">Si vous avez été insatisfait(e), quelle en était la principale raison ?</label>
+    <select name="raison_insatisfaction">
+      <option value="">— Optionnel —</option>
+      <option>Délais de traitement trop longs</option>
+      <option>Manque de communication / suivi insuffisant</option>
+      <option>Informations peu claires ou incomplètes</option>
+      <option>Difficulté à joindre un conseiller</option>
+      <option>Gestion insatisfaisante d'un sinistre</option>
+      <option>Prix trop élevé</option>
+      <option>Autre</option>
+    </select>
+  </div>
+</div>
+
+<!-- ══════════════ PARTIE 4 ══════════════ -->
+<div class="sec" id="s4">
+  <div class="sec-hd">
+    <div class="sec-num">4</div>
+    <div>
+      <div class="sec-ttl">Fidélisation &amp; performance</div>
+      <div class="sec-sub">Vos intentions et perception de l'entreprise</div>
+    </div>
+  </div>
+
+  <div class="fld" id="f-renouv">
+    <label class="lbl">Avez-vous l'intention de renouveler vos contrats ? <span class="req">*</span></label>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="renouvellement" value="Oui, certainement"> Oui, certainement</label>
+      <label class="opt"><input type="radio" name="renouvellement" value="Probablement oui"> Probablement oui</label>
+      <label class="opt"><input type="radio" name="renouvellement" value="Je ne sais pas encore"> Je ne sais pas encore</label>
+      <label class="opt"><input type="radio" name="renouvellement" value="Probablement non"> Probablement non</label>
+      <label class="opt"><input type="radio" name="renouvellement" value="Non"> Non</label>
+    </div>
+    <div class="err">Veuillez sélectionner une option.</div>
+  </div>
+
+  <div class="fld" id="f-nps">
+    <label class="lbl">Sur 0 à 10, recommanderiez-vous Pereire Rive Gauche à un proche ? <span class="req">*</span></label>
+    <div class="nps-row" id="nps-row"></div>
+    <div class="nps-lbl"><span>0 — Pas du tout probable</span><span>10 — Très probable</span></div>
+    <div class="tbl-err" id="err-nps">Veuillez sélectionner une note.</div>
+  </div>
+
+  <div class="fld" id="f-image">
+    <label class="lbl">Comment percevez-vous l'image de Pereire Rive Gauche ? <span class="req">*</span></label>
+    <div class="opts">
+      <label class="opt"><input type="radio" name="image_entreprise" value="Très bonne image"> Très bonne image</label>
+      <label class="opt"><input type="radio" name="image_entreprise" value="Bonne image"> Bonne image</label>
+      <label class="opt"><input type="radio" name="image_entreprise" value="Image neutre"> Image neutre</label>
+      <label class="opt"><input type="radio" name="image_entreprise" value="Image à améliorer"> Image à améliorer</label>
+      <label class="opt"><input type="radio" name="image_entreprise" value="Mauvaise image"> Mauvaise image</label>
+    </div>
+    <div class="err">Veuillez sélectionner une option.</div>
+  </div>
+
+  <div class="fld">
+    <label class="lbl">Suggestions pour améliorer les services (optionnel)</label>
+    <textarea name="suggestions" placeholder="Vos remarques sont précieuses…"></textarea>
+  </div>
+</div>
+
+<!-- ─── Navigation ─── -->
+<div class="nav" id="nav">
+  <button type="button" class="btn btn-prev" id="btnPrev" style="visibility:hidden">← Précédent</button>
+  <span class="info" id="stepInfo">Étape 1 / 4</span>
+  <button type="button" class="btn btn-next" id="btnNext">Suivant →</button>
+</div>
+
+</form>
+
+<!-- ─── Success ─── -->
+<div id="ok">
+  <div class="ico">✅</div>
+  <h2>Merci pour votre participation !</h2>
+  <p>Vos réponses ont bien été enregistrées. Elles contribueront à enrichir les résultats de cette étude et à améliorer les services de Pereire Rive Gauche.</p>
+</div>
+
+</div><!-- /card -->
+</div><!-- /wrap -->
+
+<script>
+// ── NPS buttons ──────────────────────────────────────────────────
+const npsRow = document.getElementById('nps-row');
+let npsValue = null;
+for (let i = 0; i <= 10; i++) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'nps-btn';
+  btn.textContent = i;
+  btn.dataset.val = i;
+  btn.addEventListener('click', () => {
+    npsValue = String(i);
+    document.querySelectorAll('.nps-btn').forEach(b => b.classList.toggle('sel', b.dataset.val === npsValue));
+    document.getElementById('err-nps').style.display = 'none';
+  });
+  npsRow.appendChild(btn);
+}
+
+// ── Radio / checkbox visual highlight ───────────────────────────
+document.addEventListener('change', e => {
+  if (e.target.type === 'radio') {
+    const name = e.target.name;
+    document.querySelectorAll(`input[name="${name}"]`).forEach(r => r.closest('.opt')?.classList.remove('sel'));
+    e.target.closest('.opt')?.classList.add('sel');
+    // clear field error
+    e.target.closest('.fld')?.classList.remove('has-err');
+  }
+  if (e.target.type === 'checkbox') {
+    e.target.closest('.opt')?.classList.toggle('sel', e.target.checked);
+  }
+  if (e.target.tagName === 'SELECT' && e.target.value) {
+    e.target.closest('.fld')?.classList.remove('has-err');
+  }
+});
+
+// ── Multi-step ───────────────────────────────────────────────────
+let step = 1;
+const TOTAL = 4;
+const pgbar    = document.getElementById('pgbar');
+const stepInfo = document.getElementById('stepInfo');
+const btnPrev  = document.getElementById('btnPrev');
+const btnNext  = document.getElementById('btnNext');
+
+function render() {
+  document.querySelectorAll('.sec').forEach((s, i) => s.classList.toggle('on', i + 1 === step));
+  pgbar.style.width = ((step - 1) / (TOTAL - 1) * 100) + '%';
+  stepInfo.textContent = `Étape ${step} / ${TOTAL}`;
+  btnPrev.style.visibility = step > 1 ? 'visible' : 'hidden';
+  if (step === TOTAL) {
+    btnNext.textContent = 'Envoyer mes réponses ✓';
+    btnNext.className = 'btn btn-send';
+  } else {
+    btnNext.textContent = 'Suivant →';
+    btnNext.className = 'btn btn-next';
+  }
+}
+
+function radio(name) { return document.querySelector(`input[name="${name}"]:checked`); }
+
+function validate(n) {
+  let ok = true;
+
+  function reqRadio(name, fieldId) {
+    const fld = document.getElementById(fieldId);
+    if (!radio(name)) { fld.classList.add('has-err'); ok = false; }
+    else fld.classList.remove('has-err');
+  }
+  function reqSelect(name, fieldId) {
+    const sel = document.querySelector(`select[name="${name}"]`);
+    const fld = document.getElementById(fieldId);
+    if (!sel.value) { fld.classList.add('has-err'); ok = false; }
+    else fld.classList.remove('has-err');
+  }
+  function reqLikert(names, errId) {
+    const all = names.every(n => document.querySelector(`input[name="${n}"]:checked`));
+    document.getElementById(errId).style.display = all ? 'none' : 'block';
+    if (!all) ok = false;
+  }
+
+  if (n === 1) {
+    reqRadio('genre', 'f-genre');
+    reqSelect('age', 'f-age');
+    reqSelect('anciennete', 'f-anciennete');
+    reqRadio('type_client', 'f-type');
+  }
+  if (n === 2) {
+    reqLikert(['q_accueil','q_disponibilite','q_rapidite','q_clarte','q_competence','q_engagement','q_reclamations'], 'err-q2');
+  }
+  if (n === 3) {
+    reqRadio('satisfaction_globale', 'f-sat');
+    reqLikert(['sat_attentes','sat_confiance','sat_prix','sat_accompagnement'], 'err-q3');
+  }
+  if (n === 4) {
+    reqRadio('renouvellement', 'f-renouv');
+    if (!npsValue) { document.getElementById('err-nps').style.display = 'block'; ok = false; }
+    else document.getElementById('err-nps').style.display = 'none';
+    reqRadio('image_entreprise', 'f-image');
+  }
+  return ok;
+}
+
+// ── Submit ───────────────────────────────────────────────────────
+async function submitForm() {
+  btnNext.disabled = true;
+  btnNext.textContent = 'Envoi en cours…';
+
+  // Collect all form data
+  const frm = document.getElementById('frm');
+  const fd  = new FormData(frm);
+
+  // Add NPS manually (not a real input)
+  fd.append('nps_score', npsValue);
+
+  // Collect checkboxes into a single comma-separated string
+  const checks = [...document.querySelectorAll('input[name="points_forts"]:checked')].map(c => c.value);
+  fd.delete('points_forts');
+  fd.append('points_forts', checks.join(', ') || 'Aucun');
+
+  // Add subject for Formspree
+  fd.append('_subject', 'Nouvelle réponse — Enquête satisfaction PRG');
+
+  try {
+    const res = await fetch('https://formspree.io/f/mjgqgeab', {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: fd
+    });
+
+    if (res.ok) {
+      document.getElementById('frm').style.display = 'none';
+      document.getElementById('nav').style.display = 'none';
+      document.getElementById('ok').style.display = 'block';
+      pgbar.style.width = '100%';
+    } else {
+      const json = await res.json().catch(() => ({}));
+      const msg  = json.error
+        || (json.errors && json.errors.map(e => e.message).join(', '))
+        || 'Erreur ' + res.status;
+      alert('Erreur Formspree : ' + msg + '\n\nSi le formulaire n\'a jamais été utilisé, vérifiez d\'abord votre boîte mail et activez le lien de confirmation Formspree.');
+      btnNext.disabled = false;
+      btnNext.textContent = 'Envoyer mes réponses ✓';
+    }
+  } catch (e) {
+    alert('Erreur réseau : ' + e.message);
+    btnNext.disabled = false;
+    btnNext.textContent = 'Envoyer mes réponses ✓';
+  }
+}
+
+btnNext.addEventListener('click', async () => {
+  if (!validate(step)) return;
+  if (step === TOTAL) { await submitForm(); return; }
+  step++;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+btnPrev.addEventListener('click', () => {
+  if (step > 1) { step--; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+});
+
+render();
+</script>
+</body>
+</html>
